@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Scent - あなただけの香りを見つける診断</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap');
+
+:root {
+  --bg: #1a1a1a;
+  --bg-light: #222222;
+  --card: #2a2a2a;
+  --card-hover: #303030;
+  --text: #e8e4e0;
+  --text-mid: #a09890;
+  --text-dim: #706860;
+  --accent: #b8a08a;
+  --accent-light: #d4c4b0;
+  --accent-dim: #8a7a6a;
+  --border: #3a3634;
+  --border-light: #4a4440;
+  --shadow: 0 4px 30px rgba(0,0,0,0.3);
+  --gradient-accent: linear-gradient(135deg, #b8a08a 0%, #9a8878 100%);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.8;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hero */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 60px 24px;
+  text-align: center;
+  position: relative;
+  background: linear-gradient(180deg, #1e1e1e 0%, var(--bg) 100%);
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1px;
+  height: 80px;
+  background: linear-gradient(180deg, transparent, var(--accent-dim), transparent);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.5em;
+  color: var(--accent-dim);
+  text-transform: uppercase;
+  margin-bottom: 40px;
+  margin-top: 100px;
+}
+.hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(40px, 8vw, 72px);
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  color: var(--text);
+  margin-bottom: 12px;
+  font-style: italic;
+}
+.hero-tagline {
+  font-size: 14px;
+  color: var(--text-mid);
+  font-weight: 300;
+  margin-bottom: 60px;
+  letter-spacing: 0.08em;
+}
+.hero-cta {
+  padding: 16px 56px;
+  background: transparent;
+  border: 1px solid var(--accent-dim);
+  color: var(--accent-light);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  transition: all 0.4s ease;
+}
+.hero-cta:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+/* Container */
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 24px 100px;
+}
+
+/* Progress */
+.progress-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(26,26,26,0.92);
+  backdrop-filter: blur(12px);
+  padding: 20px 0 16px;
+  margin-bottom: 40px;
+}
+.progress-bar {
+  height: 1px;
+  background: var(--border);
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.5s ease;
+}
+.progress-text {
+  text-align: right;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--text-dim);
+  margin-top: 10px;
+  font-family: 'Cormorant Garamond', serif;
+}
+
+/* Question Card */
+.question-card {
+  animation: fadeIn 0.35s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.q-number {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  color: var(--accent-dim);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.q-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+.q-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 32px;
+  font-weight: 300;
+}
+
+/* Options */
+.options { display: flex; flex-direction: column; gap: 8px; }
+.option-btn {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+  text-align: left;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text);
+}
+.option-btn:hover {
+  border-color: var(--border-light);
+  background: var(--card-hover);
+}
+.option-btn.selected {
+  border-color: var(--accent);
+  background: rgba(184,160,138,0.06);
+}
+.option-marker {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border-light);
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+.option-btn.selected .option-marker {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.option-marker-inner {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+  transition: background 0.2s ease;
+}
+.option-btn.selected .option-marker-inner {
+  background: var(--bg);
+}
+.option-label { font-weight: 400; font-size: 14px; letter-spacing: 0.02em; }
+.option-detail { font-size: 11px; color: var(--text-dim); margin-top: 2px; font-weight: 300; }
+
+/* Navigation */
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 40px;
+  gap: 12px;
+}
+.btn {
+  padding: 14px 36px;
+  border: none;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.btn-back {
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+.btn-back:hover { border-color: var(--text-dim); color: var(--text-mid); }
+.btn-next {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 500;
+  flex: 1;
+  max-width: 180px;
+  margin-left: auto;
+}
+.btn-next:hover { background: var(--accent-light); }
+.btn-next:disabled { opacity: 0.25; cursor: not-allowed; }
+
+/* Result Page */
+.result-page { animation: fadeIn 0.5s ease; }
+.result-header {
+  text-align: center;
+  padding: 60px 20px 40px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 40px;
+}
+.result-header h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px;
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+  font-style: italic;
+}
+.result-header p {
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+}
+
+.scent-profile-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 48px 36px;
+  text-align: center;
+  margin-bottom: 32px;
+}
+.profile-type-en {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  color: var(--accent-dim);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.profile-type {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px;
+  font-weight: 400;
+  margin-bottom: 20px;
+  color: var(--accent-light);
+  letter-spacing: 0.08em;
+}
+.profile-desc {
+  font-size: 13px;
+  color: var(--text-mid);
+  line-height: 2;
+  font-weight: 300;
+  max-width: 460px;
+  margin: 0 auto;
+}
+
+.result-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 36px;
+  margin-bottom: 24px;
+}
+.section-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  color: var(--accent-dim);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.section-title {
+  font-size: 16px;
+  font-weight: 400;
+  margin-bottom: 24px;
+  letter-spacing: 0.04em;
+}
+
+/* Perfume Card */
+.perfume-card {
+  display: flex;
+  gap: 20px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border);
+}
+.perfume-card:last-of-type { border-bottom: none; }
+.perfume-rank {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 300;
+  color: var(--accent-dim);
+  width: 40px;
+  flex-shrink: 0;
+  text-align: center;
+  line-height: 1;
+  padding-top: 2px;
+}
+.perfume-info { flex: 1; }
+.perfume-brand {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--accent-dim);
+  text-transform: uppercase;
+}
+.perfume-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 400;
+  margin: 4px 0;
+  color: var(--text);
+  letter-spacing: 0.03em;
+}
+.perfume-family { font-size: 11px; color: var(--text-dim); margin-bottom: 10px; }
+.perfume-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.note-tag {
+  font-size: 10px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+.note-tag.top { border-color: #4a5a48; color: #8aaa82; }
+.note-tag.mid { border-color: #5a4a6a; color: #a088b8; }
+.note-tag.base { border-color: #5a4a3a; color: #b09878; }
+.perfume-reason {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 12px;
+  font-weight: 300;
+  line-height: 1.8;
+}
+.match-score {
+  display: inline-block;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  padding: 3px 12px;
+  border: 1px solid var(--accent-dim);
+  color: var(--accent-light);
+  margin-top: 10px;
+}
+
+/* Diffuser */
+.diffuser-card {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+}
+.diffuser-card:last-child { border-bottom: none; }
+.diffuser-name { font-weight: 400; font-size: 15px; margin-bottom: 2px; }
+.diffuser-brand { font-size: 11px; color: var(--accent-dim); letter-spacing: 0.1em; }
+.diffuser-desc { font-size: 12px; color: var(--text-dim); margin-top: 8px; font-weight: 300; }
+
+/* Advice */
+.advice-item {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+}
+.advice-item:last-child { border-bottom: none; }
+.advice-label {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  margin-bottom: 6px;
+  font-weight: 400;
+}
+.advice-text { font-size: 13px; font-weight: 300; line-height: 1.9; color: var(--text-mid); }
+
+/* Scent Wheel */
+.scent-wheel {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 28px 0 8px;
+}
+.wheel-item {
+  text-align: center;
+  padding: 14px 18px;
+  min-width: 80px;
+}
+.wheel-pct {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 300;
+  color: var(--accent-light);
+}
+.wheel-label { font-size: 10px; color: var(--text-dim); margin-top: 4px; letter-spacing: 0.1em; }
+
+/* Restart */
+.restart-btn {
+  display: block;
+  margin: 48px auto;
+  padding: 14px 48px;
+  background: transparent;
+  border: 1px solid var(--border);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.3s;
+  letter-spacing: 0.15em;
+}
+.restart-btn:hover { border-color: var(--accent-dim); color: var(--accent); }
+
+/* Note legend */
+.note-legend {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-dim);
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .result-section { padding: 28px 20px; }
+  .scent-profile-card { padding: 36px 20px; }
+  .perfume-card { flex-direction: column; gap: 8px; }
+  .perfume-rank { width: auto; text-align: left; }
+}
+
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero" id="hero">
+  <p class="hero-eyebrow">Fragrance Diagnosis</p>
+  <h1>My Scent</h1>
+  <p class="hero-tagline">あなたの体質と暮らしから、似合う香りを導く</p>
+  <button class="hero-cta" onclick="startDiagnosis()">START</button>
+</div>
+
+<!-- Diagnosis -->
+<div class="container hidden" id="diagnosis">
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText"></div>
+  </div>
+  <div id="questionArea"></div>
+</div>
+
+<!-- Result -->
+<div class="container hidden" id="resultArea"></div>
+
+<script>
+// ============================================================
+// DATA: 10 Brands & Fragrances
+// ============================================================
+const BRANDS = {
+  jomalone: { name: "Jo Malone London", country: "UK", tier: "accessible-luxury", priceRange: "9,000-32,000" },
+  replica: { name: "Maison Margiela REPLICA", country: "FR", tier: "designer-niche", priceRange: "9,000-20,000" },
+  diptyque: { name: "diptyque", country: "FR", tier: "maison-niche", priceRange: "14,000-26,000" },
+  lelabo: { name: "Le Labo", country: "US", tier: "high-niche", priceRange: "27,000-55,000" },
+  shiro: { name: "SHIRO", country: "JP", tier: "natural", priceRange: "4,000-11,000" },
+  aesop: { name: "Aesop", country: "AU", tier: "premium", priceRange: "16,500-24,200" },
+  byredo: { name: "BYREDO", country: "SE", tier: "high-niche", priceRange: "22,000-36,300" },
+  smn: { name: "Santa Maria Novella", country: "IT", tier: "heritage", priceRange: "13,200-33,000" },
+  malle: { name: "Frederic Malle", country: "FR", tier: "ultra-niche", priceRange: "28,600-52,800" },
+  clean: { name: "CLEAN Reserve", country: "US", tier: "affordable", priceRange: "7,700-15,400" }
+};
+
+const FRAGRANCES = [
+  // Jo Malone
+  { id:"jm1", brand:"jomalone", name:"English Pear & Freesia", family:"fruity-floral", sub:["fruity","floral","soft"], top:["洋梨"], mid:["フリージア"], base:["パチョリ","アンバー"], season:["spring","autumn"], lifestyle:["office","date","relax"], intensity:2, gender:"unisex-f", skin:["dry","normal"], diet:["japanese","veg"], bloodAffinity:{A:5,B:3,O:4,AB:3} },
+  { id:"jm2", brand:"jomalone", name:"Lime Basil & Mandarin", family:"citrus", sub:["citrus","aromatic","green"], top:["ライム"], mid:["バジル"], base:["アンバーウッド"], season:["spring","summer"], lifestyle:["office","active","casual"], intensity:2, gender:"unisex", skin:["oily","normal"], diet:["any"], bloodAffinity:{A:3,B:4,O:5,AB:4} },
+  { id:"jm3", brand:"jomalone", name:"Peony & Blush Suede", family:"floral", sub:["floral","soft","powdery"], top:["レッドアップル"], mid:["ピオニー","ジャスミン","ローズ"], base:["スエード"], season:["spring","summer"], lifestyle:["date","office"], intensity:2, gender:"unisex-f", skin:["dry","normal"], diet:["japanese","veg"], bloodAffinity:{A:5,B:2,O:4,AB:3} },
+  { id:"jm4", brand:"jomalone", name:"Wood Sage & Sea Salt", family:"woody", sub:["woody","marine","green"], top:["アンブレット"], mid:["シーソルト"], base:["セージ"], season:["summer","spring"], lifestyle:["active","casual","relax"], intensity:1, gender:"unisex", skin:["oily","normal"], diet:["any"], bloodAffinity:{A:3,B:4,O:5,AB:4} },
+  { id:"jm5", brand:"jomalone", name:"Myrrh & Tonka", family:"oriental", sub:["oriental","warm","woody"], top:["ラベンダー"], mid:["ミルラ"], base:["トンカビーン","バニラ"], season:["autumn","winter"], lifestyle:["date","relax","night"], intensity:3, gender:"unisex", skin:["dry","normal"], diet:["meat","spicy"], bloodAffinity:{A:2,B:4,O:4,AB:5} },
+
+  // REPLICA
+  { id:"rp1", brand:"replica", name:"Lazy Sunday Morning", family:"floral", sub:["clean","musky","floral"], top:["ペアー","アルデヒド"], mid:["アイリス","ローズ","スズラン"], base:["ホワイトムスク"], season:["spring","summer"], lifestyle:["relax","office","casual"], intensity:1, gender:"unisex", skin:["any"], diet:["japanese","veg"], bloodAffinity:{A:5,B:3,O:4,AB:4} },
+  { id:"rp2", brand:"replica", name:"By the Fireplace", family:"woody", sub:["woody","smoky","spicy"], top:["ピンクペッパー","オレンジフラワー"], mid:["チェスナッツ","ガイアックウッド"], base:["バニラ","カシュメラン"], season:["autumn","winter"], lifestyle:["relax","date","night"], intensity:3, gender:"unisex-m", skin:["dry","normal"], diet:["meat","spicy"], bloodAffinity:{A:2,B:5,O:4,AB:4} },
+  { id:"rp3", brand:"replica", name:"Bubble Bath", family:"floral", sub:["clean","soapy","soft"], top:["ラベンダー","ローズペッパー"], mid:["ローズ","ソープアコード"], base:["ホワイトムスク","ココナッツミルク"], season:["spring","summer","autumn","winter"], lifestyle:["office","relax","casual"], intensity:1, gender:"unisex", skin:["any"], diet:["any"], bloodAffinity:{A:5,B:3,O:4,AB:3} },
+  { id:"rp4", brand:"replica", name:"Jazz Club", family:"oriental", sub:["oriental","woody","spicy"], top:["ピンクペッパー","レモン"], mid:["ネロリ","ラムアブソリュート"], base:["タバコリーフ","バニラ"], season:["autumn","winter"], lifestyle:["night","date"], intensity:3, gender:"unisex-m", skin:["oily","normal"], diet:["meat","spicy"], bloodAffinity:{A:2,B:5,O:4,AB:4} },
+  { id:"rp5", brand:"replica", name:"Beach Walk", family:"floral", sub:["marine","floral","coconut"], top:["ベルガモット","レモン"], mid:["ヘリオトロープ","ココナッツミルク","イランイラン"], base:["シダーウッド","ムスク"], season:["summer"], lifestyle:["active","casual","date"], intensity:2, gender:"unisex", skin:["oily","normal"], diet:["any"], bloodAffinity:{A:3,B:4,O:5,AB:3} },
+
+  // diptyque
+  { id:"dp1", brand:"diptyque", name:"Philosykos", family:"woody", sub:["woody","green","fruity"], top:["イチジクの葉"], mid:["イチジクの果実","ココナッツミルク"], base:["イチジクの木","シダーウッド"], season:["summer","autumn"], lifestyle:["casual","office","relax"], intensity:2, gender:"unisex", skin:["normal","oily"], diet:["veg","japanese"], bloodAffinity:{A:4,B:4,O:3,AB:5} },
+  { id:"dp2", brand:"diptyque", name:"Tam Dao", family:"woody", sub:["woody","creamy","sandalwood"], top:["ミルラ","ローズ"], mid:["サンダルウッド"], base:["サンダルウッド","シダーウッド","ムスク"], season:["autumn","winter","spring"], lifestyle:["office","relax","date"], intensity:2, gender:"unisex-m", skin:["dry","normal"], diet:["japanese","veg"], bloodAffinity:{A:4,B:3,O:4,AB:5} },
+  { id:"dp3", brand:"diptyque", name:"Do Son", family:"floral", sub:["floral","white-floral","elegant"], top:["オレンジブロッサム","ネロリ"], mid:["チュベローズ"], base:["ベンゾイン","ムスク"], season:["spring","summer"], lifestyle:["date","office","night"], intensity:3, gender:"unisex-f", skin:["dry","normal"], diet:["any"], bloodAffinity:{A:4,B:3,O:4,AB:4} },
+  { id:"dp4", brand:"diptyque", name:"L'Ombre dans l'Eau", family:"floral", sub:["floral","green","rose"], top:["カシスの葉"], mid:["ダマスクローズ"], base:["ムスク"], season:["spring","summer"], lifestyle:["office","casual","date"], intensity:2, gender:"unisex-f", skin:["normal"], diet:["veg","japanese"], bloodAffinity:{A:5,B:3,O:3,AB:4} },
+
+  // Le Labo
+  { id:"ll1", brand:"lelabo", name:"Santal 33", family:"woody", sub:["woody","smoky","leather"], top:["カルダモン","バイオレット"], mid:["サンダルウッド"], base:["シダーウッド","レザー","アンバー","ムスク"], season:["autumn","winter","spring"], lifestyle:["office","date","night","casual"], intensity:3, gender:"unisex", skin:["any"], diet:["any"], bloodAffinity:{A:3,B:5,O:5,AB:4} },
+  { id:"ll2", brand:"lelabo", name:"Rose 31", family:"floral", sub:["woody","rose","spicy"], top:["シトラス","クミン"], mid:["ローズ","ガイアックウッド"], base:["シダーウッド","ムスク","ベチバー"], season:["autumn","spring"], lifestyle:["office","casual","date"], intensity:3, gender:"unisex", skin:["normal","oily"], diet:["any"], bloodAffinity:{A:3,B:5,O:4,AB:4} },
+  { id:"ll3", brand:"lelabo", name:"Bergamote 22", family:"citrus", sub:["citrus","musky","fresh"], top:["グレープフルーツ","ベルガモット"], mid:["オレンジブロッサム"], base:["シダーウッド","ムスク","ベチバー"], season:["spring","summer"], lifestyle:["office","active","casual"], intensity:2, gender:"unisex", skin:["any"], diet:["any"], bloodAffinity:{A:4,B:3,O:5,AB:4} },
+  { id:"ll4", brand:"lelabo", name:"Another 13", family:"woody", sub:["musky","skin-scent","amber"], top:["ムスク"], mid:["ジャスミン","アンバーグリス"], base:["モスウッド","アンバー"], season:["spring","summer","autumn","winter"], lifestyle:["office","casual","date"], intensity:1, gender:"unisex", skin:["any"], diet:["any"], bloodAffinity:{A:4,B:4,O:3,AB:5} },
+
+  // SHIRO
+  { id:"sh1", brand:"shiro", name:"サボン (SAVON)", family:"floral", sub:["clean","soapy","fresh"], top:["レモン","ライム"], mid:["ローズ","ジャスミン","スズラン"], base:["ホワイトシダー","ムスク"], season:["spring","summer","autumn","winter"], lifestyle:["office","casual","relax"], intensity:1, gender:"unisex-f", skin:["any"], diet:["japanese","veg"], bloodAffinity:{A:5,B:3,O:4,AB:3} },
+  { id:"sh2", brand:"shiro", name:"ホワイトリリー", family:"floral", sub:["floral","powdery","elegant"], top:["カシス","マグノリア"], mid:["リリー","スズラン"], base:["アンバー","ムスク"], season:["spring","summer"], lifestyle:["office","date"], intensity:1, gender:"unisex-f", skin:["dry","normal"], diet:["japanese","veg"], bloodAffinity:{A:5,B:2,O:4,AB:3} },
+  { id:"sh3", brand:"shiro", name:"キンモクセイ", family:"floral", sub:["floral","fruity","warm"], top:["マンダリン","ジンジャー"], mid:["キンモクセイ","ピーチ"], base:["ムスク","サンダルウッド"], season:["autumn"], lifestyle:["casual","date","relax"], intensity:2, gender:"unisex-f", skin:["any"], diet:["japanese"], bloodAffinity:{A:4,B:3,O:4,AB:3} },
+  { id:"sh4", brand:"shiro", name:"アールグレイ", family:"citrus", sub:["citrus","aromatic","tea"], top:["ベルガモット","レモン"], mid:["ティー","ラベンダー"], base:["ウッディ","ムスク"], season:["spring","autumn"], lifestyle:["office","casual","relax"], intensity:1, gender:"unisex", skin:["any"], diet:["japanese","veg"], bloodAffinity:{A:4,B:3,O:4,AB:5} },
+
+  // Aesop
+  { id:"ae1", brand:"aesop", name:"Hwyl", family:"woody", sub:["woody","smoky","incense"], top:["エレミ","タイム"], mid:["サイプレス","ガイアックウッド"], base:["ベチバー","フランキンセンス","ミルラ"], season:["autumn","winter"], lifestyle:["relax","office","casual"], intensity:3, gender:"unisex-m", skin:["normal","oily"], diet:["japanese","veg"], bloodAffinity:{A:3,B:4,O:3,AB:5} },
+  { id:"ae2", brand:"aesop", name:"Tacit", family:"citrus", sub:["citrus","green","woody"], top:["ユズ","バジル"], mid:["ワサビノキ"], base:["ベチバー","クローブ"], season:["spring","summer"], lifestyle:["office","casual","active"], intensity:2, gender:"unisex", skin:["oily","normal"], diet:["japanese","veg"], bloodAffinity:{A:4,B:4,O:4,AB:4} },
+  { id:"ae3", brand:"aesop", name:"Rozu", family:"floral", sub:["floral","green","rose"], top:["シソ","ピンクペッパー"], mid:["ローズ・ダマスクナ","ローズ・センティフォリア"], base:["ガイアックウッド","パチュリ"], season:["spring","autumn"], lifestyle:["office","date","casual"], intensity:2, gender:"unisex", skin:["normal"], diet:["any"], bloodAffinity:{A:4,B:4,O:3,AB:5} },
+
+  // BYREDO
+  { id:"by1", brand:"byredo", name:"Gypsy Water", family:"woody", sub:["woody","aromatic","warm"], top:["ベルガモット","レモン","ペッパー"], mid:["インセンス","パインニードル"], base:["サンダルウッド","バニラ","アンバー"], season:["autumn","spring"], lifestyle:["casual","date","night"], intensity:3, gender:"unisex", skin:["normal","dry"], diet:["any"], bloodAffinity:{A:3,B:5,O:4,AB:4} },
+  { id:"by2", brand:"byredo", name:"Bal d'Afrique", family:"floral", sub:["woody","floral","musky"], top:["ベルガモット","ネロリ","マリーゴールド"], mid:["バイオレット","ジャスミン"], base:["ブラックアンバー","ムスク","ベチバー"], season:["spring","summer"], lifestyle:["date","casual","night"], intensity:3, gender:"unisex", skin:["normal","oily"], diet:["any"], bloodAffinity:{A:3,B:5,O:5,AB:3} },
+  { id:"by3", brand:"byredo", name:"Blanche", family:"floral", sub:["floral","aldehyde","clean"], top:["アルデヒド","ピンクペッパー"], mid:["ピオニー","ローズ","バイオレット"], base:["ブロンドウッド","ムスク","サンダルウッド"], season:["spring","summer"], lifestyle:["office","date"], intensity:2, gender:"unisex-f", skin:["dry","normal"], diet:["japanese","veg"], bloodAffinity:{A:5,B:3,O:3,AB:4} },
+  { id:"by4", brand:"byredo", name:"Bibliotheque", family:"woody", sub:["woody","aromatic","leather"], top:["ピーチ","プラム"], mid:["ピオニー","バイオレット"], base:["パチュリ","レザー","バニラ"], season:["autumn","winter"], lifestyle:["relax","casual","office"], intensity:3, gender:"unisex", skin:["normal","dry"], diet:["any"], bloodAffinity:{A:3,B:4,O:3,AB:5} },
+
+  // Santa Maria Novella
+  { id:"sm1", brand:"smn", name:"Melograno (ザクロ)", family:"fruity-floral", sub:["fruity","floral","fresh"], top:["ザクロ","カシス"], mid:["ラズベリー","ローズ"], base:["ムスク"], season:["spring","summer"], lifestyle:["casual","office","date"], intensity:2, gender:"unisex-f", skin:["any"], diet:["veg","japanese"], bloodAffinity:{A:4,B:3,O:4,AB:3} },
+  { id:"sm2", brand:"smn", name:"Acqua della Regina", family:"citrus", sub:["citrus","aromatic","classic"], top:["ベルガモット","レモン","オレンジ"], mid:["ネロリ","ラベンダー"], base:["アンバー"], season:["spring","summer"], lifestyle:["office","casual","active"], intensity:1, gender:"unisex", skin:["oily","normal"], diet:["any"], bloodAffinity:{A:4,B:3,O:5,AB:4} },
+  { id:"sm3", brand:"smn", name:"Potpourri", family:"floral", sub:["floral","spicy","classic"], top:["ベルガモット"], mid:["ローズ","ラベンダー"], base:["クローブ","シナモン"], season:["autumn","winter"], lifestyle:["relax","casual"], intensity:2, gender:"unisex", skin:["normal","dry"], diet:["any"], bloodAffinity:{A:4,B:3,O:4,AB:4} },
+  { id:"sm4", brand:"smn", name:"Tabacco Toscano", family:"woody", sub:["woody","tobacco","leather"], top:["タバコリーフ"], mid:["シストローズ"], base:["レザー","ウッディ"], season:["autumn","winter"], lifestyle:["night","casual"], intensity:4, gender:"unisex-m", skin:["oily","normal"], diet:["meat","spicy"], bloodAffinity:{A:1,B:5,O:4,AB:3} },
+
+  // Frederic Malle
+  { id:"fm1", brand:"malle", name:"Portrait of a Lady", family:"oriental", sub:["oriental","floral","rich"], top:["クローブ","ラズベリー"], mid:["ターキッシュローズ","パチュリ","シナモン"], base:["サンダルウッド","ムスク","フランキンセンス"], season:["autumn","winter"], lifestyle:["date","night"], intensity:4, gender:"unisex-f", skin:["dry","normal"], diet:["any"], bloodAffinity:{A:3,B:4,O:3,AB:5} },
+  { id:"fm2", brand:"malle", name:"En Passant", family:"floral", sub:["floral","aquatic","transparent"], top:["キュウリ"], mid:["ライラック"], base:["ホワイトムスク","小麦"], season:["spring"], lifestyle:["casual","office","relax"], intensity:1, gender:"unisex", skin:["any"], diet:["japanese","veg"], bloodAffinity:{A:5,B:3,O:3,AB:5} },
+  { id:"fm3", brand:"malle", name:"Musc Ravageur", family:"oriental", sub:["oriental","amber","musky"], top:["ラベンダー","ベルガモット"], mid:["アンバー","ムスク"], base:["バニラ","サンダルウッド","ガイアックウッド"], season:["autumn","winter"], lifestyle:["date","night"], intensity:4, gender:"unisex", skin:["dry","normal"], diet:["meat","spicy"], bloodAffinity:{A:2,B:5,O:4,AB:4} },
+
+  // CLEAN Reserve
+  { id:"cl1", brand:"clean", name:"Warm Cotton", family:"floral", sub:["clean","musky","fresh"], top:["リリー"], mid:["コットンフラワー"], base:["ムスク","アンバー"], season:["spring","summer","autumn","winter"], lifestyle:["office","casual","relax"], intensity:1, gender:"unisex-f", skin:["any"], diet:["any"], bloodAffinity:{A:5,B:2,O:4,AB:3} },
+  { id:"cl2", brand:"clean", name:"Skin", family:"floral", sub:["musky","skin-scent","soft"], top:["シアバター"], mid:["ムスク"], base:["フレッシュエアーアコード"], season:["spring","summer","autumn","winter"], lifestyle:["office","casual"], intensity:1, gender:"unisex", skin:["any"], diet:["any"], bloodAffinity:{A:4,B:3,O:4,AB:4} },
+  { id:"cl3", brand:"clean", name:"Rain", family:"citrus", sub:["fresh","green","aquatic"], top:["ウォーターミント"], mid:["スプリングリリー","デイジー"], base:["ホワイトムスク"], season:["spring","summer"], lifestyle:["active","office","casual"], intensity:1, gender:"unisex", skin:["oily","normal"], diet:["any"], bloodAffinity:{A:4,B:3,O:5,AB:3} },
+  { id:"cl4", brand:"clean", name:"Sueded Oud", family:"woody", sub:["woody","oriental","modern"], top:["カルダモン"], mid:["ウード","スエード"], base:["サンダルウッド","パチュリ"], season:["autumn","winter"], lifestyle:["date","night","casual"], intensity:3, gender:"unisex", skin:["normal","dry"], diet:["spicy","meat"], bloodAffinity:{A:2,B:5,O:4,AB:4} },
+];
+
+// Diffuser recommendations
+const DIFFUSERS = [
+  { name:"Hinoki", brand:"無印良品 / 生活の木", families:["woody","citrus"], desc:"日本の森の静けさ。ウッディ系・シトラス系の香水と調和します。", season:["autumn","winter"] },
+  { name:"Lavender", brand:"無印良品 / 生活の木", families:["floral","woody"], desc:"リラックス効果抜群。フローラル・ハーバル系の香水と好相性。", season:["spring","summer","autumn","winter"] },
+  { name:"Bergamot & Rose", brand:"Jo Malone", families:["floral","citrus","fruity-floral"], desc:"上品なフローラルシトラス。華やかな香水の世界観を家でも。", season:["spring","summer"] },
+  { name:"Figuier", brand:"diptyque", families:["woody","citrus"], desc:"イチジクの葉と木の温かみ。ナチュラルで知的な空間に。", season:["summer","autumn"] },
+  { name:"Savon Room Fragrance", brand:"SHIRO", families:["floral","citrus"], desc:"透明感のある石鹸の香り。清潔感のある香水と完璧に調和。", season:["spring","summer","autumn","winter"] },
+  { name:"Aganice Candle", brand:"Aesop", families:["woody","oriental"], desc:"ウッディでスモーキー。深みのある香水の方にぴったり。", season:["autumn","winter"] },
+  { name:"Eucalyptus & Peppermint", brand:"生活の木", families:["citrus","woody"], desc:"清涼感で空間をリセット。フレッシュ系の香水と調和。", season:["summer"] },
+  { name:"White Tea Candle", brand:"Francfranc / 無印良品", families:["citrus","floral"], desc:"柔らかなお茶の香り。穏やかな香水を引き立てます。", season:["spring","autumn"] },
+];
+
+// ============================================================
+// QUESTIONS
+// ============================================================
+const QUESTIONS = [
+  {
+    id: "gender",
+    title: "性別",
+    desc: "",
+    options: [
+      { value:"female", label:"女性" },
+      { value:"male", label:"男性" },
+      { value:"other", label:"その他 / 答えたくない" },
+    ]
+  },
+  {
+    id: "age",
+    title: "年齢",
+    desc: "",
+    options: [
+      { value:"teens", label:"10代" },
+      { value:"20s", label:"20代" },
+      { value:"30s", label:"30代" },
+      { value:"40s", label:"40代" },
+      { value:"50plus", label:"50代以上" },
+    ]
+  },
+  {
+    id: "blood",
+    title: "血液型",
+    desc: "パーソナリティの傾向から香りを導きます",
+    options: [
+      { value:"A", label:"A型", detail:"繊細で調和を大切にする" },
+      { value:"B", label:"B型", detail:"好奇心旺盛でマイペース" },
+      { value:"O", label:"O型", detail:"おおらかで社交的" },
+      { value:"AB", label:"AB型", detail:"知的でミステリアス" },
+    ]
+  },
+  {
+    id: "skin",
+    title: "肌質",
+    desc: "肌の状態は香りの持続や変化に影響します",
+    options: [
+      { value:"dry", label:"乾燥肌", detail:"香りが飛びやすい傾向" },
+      { value:"normal", label:"普通肌", detail:"バランスの取れた肌" },
+      { value:"oily", label:"脂性肌", detail:"香りが長持ちしやすい" },
+      { value:"sensitive", label:"敏感肌", detail:"肌への優しさ重視" },
+    ]
+  },
+  {
+    id: "diet",
+    title: "食生活",
+    desc: "食事は体の匂いに影響し、香水との相性を左右します",
+    options: [
+      { value:"japanese", label:"和食中心", detail:"魚、野菜、味噌など" },
+      { value:"meat", label:"お肉が多め", detail:"ステーキ、焼肉など" },
+      { value:"veg", label:"野菜・ヘルシー志向", detail:"サラダ、フルーツ中心" },
+      { value:"spicy", label:"スパイシー・エスニック好き", detail:"カレー、タイ料理など" },
+      { value:"sweet", label:"甘いもの好き", detail:"スイーツ、パンが多い" },
+      { value:"fastfood", label:"ファストフード・ジャンク多め", detail:"ハンバーガー、ピザ、揚げ物など" },
+    ]
+  },
+  {
+    id: "lifestyle",
+    multi: true,
+    title: "香りを使いたいシーン",
+    desc: "複数選択できます",
+    options: [
+      { value:"office", label:"オフィス・仕事", detail:"控えめで好印象な香り" },
+      { value:"date", label:"デート・特別な日", detail:"印象に残る香り" },
+      { value:"casual", label:"普段使い・カジュアル", detail:"自然体で心地よい香り" },
+      { value:"active", label:"アクティブ・アウトドア", detail:"爽やかでリフレッシュ" },
+      { value:"relax", label:"リラックス・おうち時間", detail:"安らぎの香り" },
+      { value:"night", label:"夜・パーティー", detail:"華やかで存在感のある香り" },
+    ]
+  },
+  {
+    id: "season",
+    title: "使いたい季節",
+    desc: "季節で香りの出方が変わります",
+    options: [
+      { value:"spring", label:"春", detail:"フローラル・グリーンが映える季節" },
+      { value:"summer", label:"夏", detail:"軽やかでフレッシュな香りが活きる" },
+      { value:"autumn", label:"秋", detail:"ウッディ・スパイシーが心地よい" },
+      { value:"winter", label:"冬", detail:"温かみのある深い香りが映える" },
+      { value:"allyear", label:"年中", detail:"オールシーズン対応の香り" },
+    ]
+  },
+  {
+    id: "detergent",
+    title: "柔軟剤の香り",
+    desc: "衣服の香りとの調和が大切です",
+    options: [
+      { value:"none", label:"無香料・微香" },
+      { value:"floral", label:"フローラル系", detail:"レノアハピネス等の華やかな香り" },
+      { value:"soap", label:"石鹸・クリーン系", detail:"ソフラン等のさっぱり系" },
+      { value:"musk", label:"ムスク系", detail:"ラボン等の上品な香り" },
+      { value:"strong", label:"かなり強め", detail:"ダウニー等の残香が強いもの" },
+    ]
+  },
+  {
+    id: "intensity",
+    title: "香りの強さ",
+    desc: "",
+    options: [
+      { value:"subtle", label:"ほのかに香る程度", detail:"自分だけがわかるくらい" },
+      { value:"moderate", label:"すれ違いでふわっと", detail:"近くの人には感じてほしい" },
+      { value:"present", label:"しっかり主張したい", detail:"存在感のある香りを纏いたい" },
+    ]
+  },
+  {
+    id: "avoid",
+    multi: true,
+    title: "苦手な香り",
+    desc: "複数選択できます",
+    options: [
+      { value:"none", label:"特にない" },
+      { value:"sweet", label:"甘すぎる香り", detail:"バニラ、キャラメル系" },
+      { value:"smoky", label:"スモーキー・煙たい香り", detail:"タバコ、焚火系" },
+      { value:"heavy", label:"重厚な香り", detail:"ウード、レザー、強いスパイス" },
+      { value:"floral", label:"強いフローラル", detail:"きつい花の香り" },
+      { value:"powdery", label:"パウダリーな香り", detail:"おしろい、ベビーパウダー系" },
+    ]
+  },
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentQ = 0;
+let answers = {};
+let lastRenderedQ = -1;
+
+function startDiagnosis() {
+  document.getElementById('hero').classList.add('hidden');
+  document.getElementById('diagnosis').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion(animate) {
+  const q = QUESTIONS[currentQ];
+  const progress = ((currentQ) / QUESTIONS.length) * 100;
+  document.getElementById('progressFill').style.width = progress + '%';
+  document.getElementById('progressText').textContent = `${currentQ + 1} / ${QUESTIONS.length}`;
+
+  const selected = answers[q.id];
+  const isMulti = q.multi || false;
+  const hasSelection = isMulti ? (Array.isArray(selected) && selected.length > 0) : !!selected;
+  const shouldAnimate = lastRenderedQ !== currentQ;
+  lastRenderedQ = currentQ;
+
+  let html = `<div class="question-card" ${shouldAnimate ? 'style="animation:fadeIn 0.35s ease"' : ''}>
+    <div class="q-number">Question ${currentQ + 1}</div>
+    <div class="q-title">${q.title}</div>
+    ${q.desc ? `<div class="q-desc">${q.desc}</div>` : '<div style="margin-bottom:24px"></div>'}
+    <div class="options">`;
+
+  q.options.forEach(opt => {
+    let sel = '';
+    if (isMulti) {
+      sel = (Array.isArray(selected) && selected.includes(opt.value)) ? ' selected' : '';
+    } else {
+      sel = selected === opt.value ? ' selected' : '';
+    }
+    html += `<button class="option-btn${sel}" onclick="selectOption('${q.id}','${opt.value}',${isMulti})">
+      <div class="option-marker"><div class="option-marker-inner"></div></div>
+      <div>
+        <div class="option-label">${opt.label}</div>
+        ${opt.detail ? `<div class="option-detail">${opt.detail}</div>` : ''}
+      </div>
+    </button>`;
+  });
+
+  html += `</div>
+    <div class="nav-buttons">
+      ${currentQ > 0 ? '<button class="btn btn-back" onclick="prevQ()">BACK</button>' : '<div></div>'}
+      <button class="btn btn-next" id="nextBtn" ${!hasSelection ? 'disabled' : ''} onclick="nextQ()">
+        ${currentQ === QUESTIONS.length - 1 ? 'RESULT' : 'NEXT'}
+      </button>
+    </div>
+  </div>`;
+
+  document.getElementById('questionArea').innerHTML = html;
+}
+
+function selectOption(qId, value, isMulti) {
+  if (isMulti) {
+    let arr = Array.isArray(answers[qId]) ? [...answers[qId]] : [];
+    if (value === "none") {
+      arr = arr.includes("none") ? [] : ["none"];
+    } else {
+      arr = arr.filter(v => v !== "none");
+      if (arr.includes(value)) {
+        arr = arr.filter(v => v !== value);
+      } else {
+        arr.push(value);
+      }
+    }
+    answers[qId] = arr;
+  } else {
+    answers[qId] = value;
+  }
+  renderQuestion();
+}
+
+function prevQ() {
+  if (currentQ > 0) { currentQ--; renderQuestion(); }
+}
+
+function nextQ() {
+  const q = QUESTIONS[currentQ];
+  const val = answers[q.id];
+  const isMulti = q.multi || false;
+  if (isMulti ? (!Array.isArray(val) || val.length === 0) : !val) return;
+  if (currentQ < QUESTIONS.length - 1) {
+    currentQ++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+// ============================================================
+// SCORING ENGINE
+// ============================================================
+function scorePerfume(f, ans) {
+  let score = 0;
+
+  // Season (25%)
+  if (ans.season === "allyear") {
+    score += f.season.length >= 3 ? 25 : f.season.length >= 2 ? 18 : 12;
+  } else if (f.season.includes(ans.season)) {
+    score += 25;
+  } else {
+    score += 5;
+  }
+
+  // Lifestyle (25%) - multi select
+  const lifestyles = Array.isArray(ans.lifestyle) ? ans.lifestyle : [ans.lifestyle];
+  const lifestyleMatch = lifestyles.some(l => f.lifestyle.includes(l));
+  if (lifestyleMatch) score += 25;
+  else score += 5;
+
+  // Blood type (10%)
+  score += (f.bloodAffinity[ans.blood] || 3) * 2;
+
+  // Skin type (15%)
+  if (f.skin.includes("any") || f.skin.includes(ans.skin === "sensitive" ? "dry" : ans.skin)) score += 15;
+  else score += 5;
+
+  // Diet (10%)
+  if (f.diet.includes("any") || f.diet.includes(ans.diet)) score += 10;
+  else if (ans.diet === "sweet" && f.sub.includes("warm")) score += 8;
+  else if (ans.diet === "fastfood" && (f.sub.includes("fresh") || f.sub.includes("citrus") || f.sub.includes("clean"))) score += 9;
+  else if (ans.diet === "fastfood" && f.diet.includes("meat")) score += 7;
+  else score += 3;
+
+  // Intensity match (10%)
+  const intMap = { subtle: 1, moderate: 2, present: 3 };
+  const prefInt = intMap[ans.intensity] || 2;
+  const diff = Math.abs(f.intensity - prefInt);
+  score += Math.max(0, 10 - diff * 4);
+
+  // Detergent compatibility (5%)
+  if (ans.detergent === "none") score += 5;
+  else if (ans.detergent === "floral" && (f.family === "floral" || f.family === "fruity-floral")) score += 5;
+  else if (ans.detergent === "soap" && f.sub.includes("clean")) score += 5;
+  else if (ans.detergent === "musk" && (f.sub.includes("musky") || f.family === "woody")) score += 5;
+  else if (ans.detergent === "strong") score += 1;
+  else score += 3;
+
+  // Gender preference
+  if (ans.gender === "female" && f.gender === "unisex-m") score -= 3;
+  if (ans.gender === "male" && f.gender === "unisex-f") score -= 3;
+
+  // Avoid penalty - multi select
+  const avoidMap = {
+    sweet: ["warm","oriental","vanilla"],
+    smoky: ["smoky","tobacco","incense","leather"],
+    heavy: ["oriental","leather","rich","tobacco"],
+    floral: ["floral","white-floral","rose","elegant"],
+    powdery: ["powdery","aldehyde","soft"],
+  };
+  const avoids = Array.isArray(ans.avoid) ? ans.avoid : [ans.avoid];
+  avoids.forEach(av => {
+    if (av !== "none" && avoidMap[av]) {
+      const penaltyTerms = avoidMap[av];
+      const hasPenalty = f.sub.some(s => penaltyTerms.includes(s)) || penaltyTerms.includes(f.family);
+      if (hasPenalty) score -= 15;
+    }
+  });
+
+  // Age adjustment
+  if (ans.age === "teens" || ans.age === "20s") {
+    if (f.intensity >= 4) score -= 5;
+    if (f.sub.includes("clean") || f.sub.includes("fresh")) score += 3;
+  }
+  if (ans.age === "40s" || ans.age === "50plus") {
+    if (f.sub.includes("classic") || f.sub.includes("elegant")) score += 3;
+  }
+
+  return Math.max(0, Math.min(100, score));
+}
+
+function getProfileType(topFragrances, ans) {
+  const familyCounts = {};
+  topFragrances.slice(0, 5).forEach(f => {
+    f.sub.forEach(s => { familyCounts[s] = (familyCounts[s] || 0) + 1; });
+  });
+
+  const sorted = Object.entries(familyCounts).sort((a,b) => b[1] - a[1]);
+  const topSubs = sorted.slice(0, 3).map(s => s[0]);
+
+  const profiles = [
+    { match: ["clean","soapy","fresh","musky"], name:"Clean & Pure", nameJa:"透明感タイプ", desc:"清潔感と透明感のある香りが最も似合います。肌に溶け込むようなさりげない香りが、自然な魅力を引き出します。石鹸やホワイトムスクのような柔らかさが心地よいでしょう。" },
+    { match: ["floral","rose","white-floral","elegant","powdery"], name:"Floral Elegance", nameJa:"華やかフローラルタイプ", desc:"花の美しさを纏うのがあなたのスタイル。ローズやピオニー、ジャスミンの上品な華やかさが、存在を優雅に彩ります。季節の花を楽しむように、香りも季節で変えてみましょう。" },
+    { match: ["woody","smoky","leather","sandalwood","incense"], name:"Woody Depth", nameJa:"深みウッディタイプ", desc:"木の温もりと深みのある香りが個性を表現します。サンダルウッドやシダーウッドの落ち着いた香りが、知的で洗練された印象を与えます。" },
+    { match: ["citrus","green","aquatic","marine"], name:"Fresh Breeze", nameJa:"爽やかフレッシュタイプ", desc:"風のように軽やかで爽快な香りがぴったり。シトラスやグリーンの活き活きとした香りが、活動的なエネルギーを引き立てます。" },
+    { match: ["oriental","warm","amber","rich","spicy"], name:"Warm Aura", nameJa:"温もりオリエンタルタイプ", desc:"温かく包み込むような香りが魅力。アンバーやバニラ、スパイスのエキゾチックな深みが、ミステリアスで魅惑的な雰囲気を作ります。" },
+    { match: ["fruity","coconut","skin-scent","soft"], name:"Soft Touch", nameJa:"やわらかナチュラルタイプ", desc:"自然体で柔らかな香りがあなたらしさ。フルーツやナチュラルな素材の心地よい香りが、親しみやすく温かい印象を与えます。" },
+  ];
+
+  let bestProfile = profiles[0];
+  let bestScore = 0;
+  profiles.forEach(p => {
+    const sc = topSubs.filter(s => p.match.includes(s)).length;
+    if (sc > bestScore) { bestScore = sc; bestProfile = p; }
+  });
+
+  return bestProfile;
+}
+
+function getDetergentAdvice(ans) {
+  const advice = {
+    none: "無香料の柔軟剤を使っているので、どんな香水とも相性抜群です。衣服の香りが邪魔しないため、香水本来の魅力を最大限に楽しめます。",
+    floral: "フローラル系の柔軟剤との調和を考えました。同系統のフローラル・ソフト系の香水なら自然に馴染みます。もし香りが混ざるのが気になる場合は、無香料への切り替えもおすすめです。",
+    soap: "石鹸系の柔軟剤は多くの香水と好相性。クリーン系やフローラル系の香水なら、衣服の清潔感と美しく重なります。",
+    musk: "ムスク系の柔軟剤はウッディやフローラルムスクの香水と相性が良いです。レイヤリング効果で香りに奥行きが出ます。",
+    strong: "香りの強い柔軟剤を使っている場合、香水は控えめ（EDT以下）にするか、柔軟剤の量を減らすのがおすすめ。香り同士がぶつかると不快になることがあります。",
+  };
+  return advice[ans.detergent] || advice.none;
+}
+
+function getSkinAdvice(ans) {
+  const advice = {
+    dry: "乾燥肌は香りが飛びやすいので、保湿クリームを塗ってから香水をつけましょう。EDP以上の濃度がおすすめ。手首や首筋など脈打つ場所につけると効果的です。",
+    normal: "普通肌はバランスが良く、どの濃度でも楽しめます。EDTで日常使い、EDPで特別な日と使い分けるのがおすすめ。",
+    oily: "脂性肌は香りが長持ちしやすいので、EDTや軽めの濃度でも十分。つけすぎに注意しましょう。皮脂が香りを少し変化させるので、試香してから購入を。",
+    sensitive: "敏感肌の方は、直接肌につけず衣服やヘアミストとして使うのも一つの手。SHIROの練り香水など、肌に優しい処方のものがおすすめです。",
+  };
+  return advice[ans.skin] || advice.normal;
+}
+
+// ============================================================
+// RESULT RENDERING
+// ============================================================
+function showResult() {
+  document.getElementById('diagnosis').classList.add('hidden');
+  document.getElementById('progressFill').style.width = '100%';
+
+  const scored = FRAGRANCES.map(f => ({
+    ...f,
+    score: scorePerfume(f, answers)
+  })).sort((a,b) => b.score - a.score);
+
+  const seen = new Set();
+  const top5 = [];
+  for (const f of scored) {
+    if (top5.length >= 5) break;
+    if (!seen.has(f.brand) || top5.length >= 3) {
+      top5.push(f);
+      seen.add(f.brand);
+    }
+  }
+
+  const profile = getProfileType(top5, answers);
+
+  const topFamily = top5[0].family;
+  const seasonFilter = answers.season === "allyear" ? "spring" : answers.season;
+  const recDiffusers = DIFFUSERS
+    .filter(d => d.families.includes(topFamily) || d.season.includes(seasonFilter))
+    .slice(0, 3);
+
+  const familyScores = {};
+  top5.forEach(f => {
+    f.sub.forEach(s => { familyScores[s] = (familyScores[s] || 0) + 1; });
+  });
+  const wheelData = Object.entries(familyScores)
+    .sort((a,b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([k, v]) => ({ label: k, pct: Math.round(v / top5.length * 100 / top5[0].sub.length * 100) / 100 }));
+  const totalW = wheelData.reduce((s, w) => s + w.pct, 0);
+  wheelData.forEach(w => w.pct = Math.round(w.pct / totalW * 100));
+
+  const subLabels = {
+    clean:"クリーン", soapy:"ソーピー", fresh:"フレッシュ", musky:"ムスキー",
+    floral:"フローラル", rose:"ローズ", "white-floral":"ホワイトフローラル", elegant:"エレガント", powdery:"パウダリー",
+    woody:"ウッディ", smoky:"スモーキー", leather:"レザー", sandalwood:"サンダルウッド", incense:"インセンス",
+    citrus:"シトラス", green:"グリーン", aquatic:"アクアティック", marine:"マリン",
+    oriental:"オリエンタル", warm:"ウォーム", amber:"アンバー", rich:"リッチ", spicy:"スパイシー",
+    fruity:"フルーティ", coconut:"ココナッツ", "skin-scent":"スキンセント", soft:"ソフト",
+    classic:"クラシック", aromatic:"アロマティック", creamy:"クリーミー", tea:"ティー",
+    tobacco:"タバコ", modern:"モダン", transparent:"トランスパレント", aldehyde:"アルデヒド",
+  };
+
+  let html = `<div class="result-page">
+    <div class="result-header">
+      <h2>Your Scent Profile</h2>
+      <p>あなただけの香りが見つかりました</p>
+    </div>
+
+    <div class="scent-profile-card">
+      <div class="profile-type-en">${profile.name}</div>
+      <div class="profile-type">${profile.nameJa}</div>
+      <div class="profile-desc">${profile.desc}</div>
+      <div class="scent-wheel">
+        ${wheelData.map(w => `<div class="wheel-item">
+          <div class="wheel-pct">${w.pct}%</div>
+          <div class="wheel-label">${subLabels[w.label] || w.label}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="result-section">
+      <div class="section-label">Recommended Perfumes</div>
+      <div class="section-title">あなたに似合う香水 TOP 5</div>
+      ${top5.map((f, i) => `<div class="perfume-card">
+        <div class="perfume-rank">${i + 1}</div>
+        <div class="perfume-info">
+          <div class="perfume-brand">${BRANDS[f.brand].name}</div>
+          <div class="perfume-name">${f.name}</div>
+          <div class="perfume-family">${subLabels[f.sub[0]] || f.sub[0]} / ${subLabels[f.sub[1]] || f.sub[1]}</div>
+          <div class="perfume-notes">
+            ${f.top.map(n => `<span class="note-tag top">${n}</span>`).join('')}
+            ${f.mid.map(n => `<span class="note-tag mid">${n}</span>`).join('')}
+            ${f.base.map(n => `<span class="note-tag base">${n}</span>`).join('')}
+          </div>
+          <div class="perfume-reason">${getReasonText(f, answers)}</div>
+          <div class="match-score">${f.score}% match</div>
+        </div>
+      </div>`).join('')}
+      <div class="note-legend">
+        <span class="note-tag top">Top</span>
+        <span class="note-tag mid">Middle</span>
+        <span class="note-tag base">Base</span>
+        <span style="color:var(--text-dim)">-- 時間とともに変化する香りの層</span>
+      </div>
+    </div>
+
+    <div class="result-section">
+      <div class="section-label">Room Fragrance</div>
+      <div class="section-title">おすすめディフューザー</div>
+      <p style="font-size:12px;color:var(--text-dim);margin-bottom:20px">あなたの香水と調和する、空間の香り</p>
+      ${recDiffusers.map(d => `<div class="diffuser-card">
+        <div class="diffuser-name">${d.name}</div>
+        <div class="diffuser-brand">${d.brand}</div>
+        <div class="diffuser-desc">${d.desc}</div>
+      </div>`).join('')}
+    </div>
+
+    <div class="result-section">
+      <div class="section-label">Personal Advice</div>
+      <div class="section-title">あなたへのアドバイス</div>
+
+      <div class="advice-item">
+        <div class="advice-label">Skin</div>
+        <div class="advice-text">${getSkinAdvice(answers)}</div>
+      </div>
+
+      <div class="advice-item">
+        <div class="advice-label">Detergent</div>
+        <div class="advice-text">${getDetergentAdvice(answers)}</div>
+      </div>
+
+      <div class="advice-item">
+        <div class="advice-label">Season</div>
+        <div class="advice-text">${getSeasonAdvice(answers)}</div>
+      </div>
+
+      <div class="advice-item">
+        <div class="advice-label">Diet</div>
+        <div class="advice-text">${getDietAdvice(answers)}</div>
+      </div>
+
+      <div class="advice-item">
+        <div class="advice-label">Application</div>
+        <div class="advice-text">${getApplicationAdvice(answers)}</div>
+      </div>
+    </div>
+
+    <button class="restart-btn" onclick="restart()">RESTART</button>
+    <p style="text-align:center;font-size:10px;color:var(--text-dim);padding-bottom:40px;letter-spacing:0.2em">
+      My Scent
+    </p>
+  </div>`;
+
+  const el = document.getElementById('resultArea');
+  el.innerHTML = html;
+  el.classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getReasonText(f, ans) {
+  const reasons = [];
+  if (ans.season === "allyear") {
+    if (f.season.length >= 3) reasons.push("オールシーズン対応の万能な香り");
+  } else if (f.season.includes(ans.season)) {
+    const sName = {spring:"春",summer:"夏",autumn:"秋",winter:"冬"}[ans.season];
+    reasons.push(`${sName}にぴったりの香調`);
+  }
+  const lNames = {office:"オフィス",date:"デート",casual:"普段使い",active:"アクティブ",relax:"リラックス",night:"夜のお出かけ"};
+  const lifestylesR = Array.isArray(ans.lifestyle) ? ans.lifestyle : [ans.lifestyle];
+  const matchedScenes = lifestylesR.filter(l => f.lifestyle.includes(l));
+  if (matchedScenes.length > 0) {
+    reasons.push(`${matchedScenes.map(l => lNames[l]).join(" / ")}に最適`);
+  }
+  if (f.bloodAffinity[ans.blood] >= 4) reasons.push(`${ans.blood}型のパーソナリティと好相性`);
+  if (ans.detergent === "none") reasons.push("無香料柔軟剤で本来の香りを楽しめる");
+  if (f.brand === "shiro" && ans.diet === "japanese") reasons.push("和食中心の穏やかな体臭と調和");
+  const lifestylesC = Array.isArray(ans.lifestyle) ? ans.lifestyle : [ans.lifestyle];
+  if (f.sub.includes("clean") && lifestylesC.includes("office")) reasons.push("オフィスで好印象な清潔感");
+
+  const countryNames = {JP:"日本",FR:"フランス",UK:"イギリス",IT:"イタリア",SE:"スウェーデン",AU:"オーストラリア",US:"アメリカ"};
+  const brandInfo = BRANDS[f.brand];
+  reasons.push(`${countryNames[brandInfo.country] || brandInfo.country} / ${brandInfo.priceRange}円`);
+
+  return reasons.join(" ── ");
+}
+
+function getSeasonAdvice(ans) {
+  const advice = {
+    spring: "春は気温が上がり始め、フローラルやグリーンの香りが自然に調和します。EDTの軽やかな濃度で、風に乗って香る程度がベスト。",
+    summer: "夏は汗と高温で香りが強く出やすい季節。EDCやボディミストなど軽い濃度を選び、シトラスやマリン系でリフレッシュ。こまめにつけ直すのがポイントです。",
+    autumn: "秋は香りを楽しむ最高の季節。気温が下がり、ウッディやスパイシーな香りが美しく広がります。EDPでしっかりと纏い、深みのある香りを楽しみましょう。",
+    winter: "冬は香りの拡散が穏やかになるため、パルファンやEDPなど濃い濃度がおすすめ。温かみのあるオリエンタルやウッディが体温で美しく開きます。ただし暖房の効いた室内では控えめに。",
+    allyear: "年中使える香りをお探しなら、クリーン系・ホワイトムスク・ライトウッディがベスト。季節を問わず馴染む万能な香調です。季節ごとに付ける量を調整しましょう。",
+  };
+  return advice[ans.season] || advice.spring;
+}
+
+function getDietAdvice(ans) {
+  const advice = {
+    japanese: "和食中心の食生活は体臭が穏やかになる傾向があり、繊細な香りが映えます。フローラルやグリーン、ホワイトムスクなど透明感のある香りが特に調和します。",
+    meat: "お肉中心の食事は体臭がやや強くなる傾向。ウッディやスパイシーなど力強い香りが自然に馴染みます。",
+    veg: "ヘルシーな食生活で体臭が穏やかなあなたには、繊細なフローラルやシトラスがぴったり。素材感のある自然な香りが美しく映えるでしょう。",
+    spicy: "スパイシーな食事が多い方は、汗にもスパイス感が出ることが。オリエンタルやウッディスパイシーの香水なら、体の香りと自然に調和します。",
+    sweet: "甘いもの好きの方は、グルマン系やソフトオリエンタルとの相性が良いです。バニラやトンカビーンが体の甘い雰囲気と共鳴します。",
+    fastfood: "ファストフードが多い方は、油分や塩分で汗の匂いがやや強くなる傾向があります。シトラスやクリーン系の爽やかな香水で清潔感をプラスするのが効果的です。",
+  };
+  return advice[ans.diet] || advice.japanese;
+}
+
+function getApplicationAdvice(ans) {
+  const intAdv = {
+    subtle: "ほのかに香らせたい場合は、足首やひざの裏など体の下部に1プッシュ。香りは下から上に立ち上るので、ほのかなベールのように纏えます。",
+    moderate: "すれ違いでふわっと香らせるなら、手首の内側と首筋に1プッシュずつ。手首はこすらずに自然乾燥させましょう。こすると摩擦でトップノートが壊れます。",
+    present: "しっかり香りたい場合は、手首、首筋、耳の後ろ、肘の内側など脈打つ場所に。ウエストラインにもつけると、動くたびに香りが広がります。",
+  };
+  return intAdv[ans.intensity] || intAdv.moderate;
+}
+
+function restart() {
+  currentQ = 0;
+  answers = {};
+  lastRenderedQ = -1;
+  document.getElementById('resultArea').classList.add('hidden');
+  document.getElementById('resultArea').innerHTML = '';
+  document.getElementById('hero').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
