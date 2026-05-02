@@ -8,20 +8,20 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap');
 
 :root {
-  --bg: #1a1a1a;
-  --bg-light: #222222;
-  --card: #2a2a2a;
-  --card-hover: #303030;
-  --text: #e8e4e0;
-  --text-mid: #a09890;
-  --text-dim: #706860;
-  --accent: #b8a08a;
-  --accent-light: #d4c4b0;
-  --accent-dim: #8a7a6a;
-  --border: #3a3634;
-  --border-light: #4a4440;
-  --shadow: 0 4px 30px rgba(0,0,0,0.3);
-  --gradient-accent: linear-gradient(135deg, #b8a08a 0%, #9a8878 100%);
+  --bg: #ffffff;
+  --bg-light: #fafafa;
+  --card: #f7f5f3;
+  --card-hover: #f0edea;
+  --text: #2a2520;
+  --text-mid: #6a6058;
+  --text-dim: #9a9088;
+  --accent: #8a7a6a;
+  --accent-light: #6a5a4a;
+  --accent-dim: #b0a498;
+  --border: #e4e0dc;
+  --border-light: #d4d0cc;
+  --shadow: 0 4px 30px rgba(0,0,0,0.04);
+  --gradient-accent: linear-gradient(135deg, #8a7a6a 0%, #6a5a4a 100%);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -45,7 +45,7 @@ body {
   padding: 60px 24px;
   text-align: center;
   position: relative;
-  background: linear-gradient(180deg, #1e1e1e 0%, var(--bg) 100%);
+  background: linear-gradient(180deg, #f5f2ef 0%, var(--bg) 100%);
 }
 .hero::before {
   content: '';
@@ -96,7 +96,7 @@ body {
 .hero-cta:hover {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--bg);
+  color: #fff;
 }
 
 /* Container */
@@ -111,7 +111,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(26,26,26,0.92);
+  background: rgba(255,255,255,0.92);
   backdrop-filter: blur(12px);
   padding: 20px 0 16px;
   margin-bottom: 40px;
@@ -188,7 +188,7 @@ body {
 }
 .option-btn.selected {
   border-color: var(--accent);
-  background: rgba(184,160,138,0.06);
+  background: rgba(138,122,106,0.06);
 }
 .option-marker {
   width: 18px;
@@ -213,7 +213,7 @@ body {
   transition: background 0.2s ease;
 }
 .option-btn.selected .option-marker-inner {
-  background: var(--bg);
+  background: #fff;
 }
 .option-label { font-weight: 400; font-size: 14px; letter-spacing: 0.02em; }
 .option-detail { font-size: 11px; color: var(--text-dim); margin-top: 2px; font-weight: 300; }
@@ -242,7 +242,7 @@ body {
 .btn-back:hover { border-color: var(--text-dim); color: var(--text-mid); }
 .btn-next {
   background: var(--accent);
-  color: var(--bg);
+  color: #fff;
   font-weight: 500;
   flex: 1;
   max-width: 180px;
@@ -373,9 +373,9 @@ body {
   color: var(--text-dim);
   letter-spacing: 0.05em;
 }
-.note-tag.top { border-color: #4a5a48; color: #8aaa82; }
-.note-tag.mid { border-color: #5a4a6a; color: #a088b8; }
-.note-tag.base { border-color: #5a4a3a; color: #b09878; }
+.note-tag.top { border-color: #c8d8c4; color: #5a7a52; background: #f4f8f2; }
+.note-tag.mid { border-color: #d0c8d8; color: #7a5a9a; background: #f6f2f8; }
+.note-tag.base { border-color: #d8d0c4; color: #8a6a4a; background: #f8f4f0; }
 .perfume-reason {
   font-size: 12px;
   color: var(--text-dim);
@@ -477,6 +477,84 @@ body {
   .perfume-rank { width: auto; text-align: left; }
 }
 
+/* Collection */
+.collection-section { margin-top: 60px; }
+.col-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+.col-item:last-child { border-bottom: none; }
+.col-item-info { flex: 1; }
+.col-item-brand { font-size: 10px; letter-spacing: 0.2em; color: var(--accent-dim); text-transform: uppercase; }
+.col-item-name { font-family: 'Cormorant Garamond', serif; font-size: 18px; margin: 2px 0 6px; }
+.col-item-dates { font-size: 11px; color: var(--text-dim); line-height: 1.8; }
+.col-item-dates span { display: inline-block; margin-right: 16px; }
+.col-item-expiry-warn { color: #b85a4a; }
+.col-delete {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 11px;
+  padding: 4px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.col-delete:hover { border-color: #b85a4a; color: #b85a4a; }
+.col-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  margin-top: 16px;
+}
+.col-form input {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+}
+.col-form input:focus { outline: none; border-color: var(--accent); }
+.col-form-row { display: flex; gap: 10px; }
+.col-form-row input { flex: 1; }
+.col-form label { font-size: 11px; color: var(--text-dim); margin-bottom: -6px; letter-spacing: 0.1em; }
+.col-add-btn {
+  padding: 12px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.col-add-btn:hover { background: var(--accent-light); }
+.col-toggle {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 13px;
+  padding: 10px 24px;
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  transition: all 0.2s;
+  margin-top: 16px;
+}
+.col-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.col-empty { font-size: 13px; color: var(--text-dim); padding: 24px 0; text-align: center; font-weight: 300; }
+
 .hidden { display: none; }
 </style>
 </head>
@@ -488,7 +566,11 @@ body {
   <h1>My Scent</h1>
   <p class="hero-tagline">あなたの体質と暮らしから、似合う香りを導く</p>
   <button class="hero-cta" onclick="startDiagnosis()">START</button>
+  <button class="hero-cta" style="margin-top:16px;font-size:13px;padding:12px 40px" onclick="showCollection()">MY COLLECTION</button>
 </div>
+
+<!-- Collection -->
+<div class="container hidden" id="collectionPage"></div>
 
 <!-- Diagnosis -->
 <div class="container hidden" id="diagnosis">
@@ -1159,8 +1241,153 @@ function restart() {
   lastRenderedQ = -1;
   document.getElementById('resultArea').classList.add('hidden');
   document.getElementById('resultArea').innerHTML = '';
+  document.getElementById('collectionPage').classList.add('hidden');
   document.getElementById('hero').classList.remove('hidden');
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================================
+// MY COLLECTION (localStorage)
+// ============================================================
+function getCollection() {
+  try { return JSON.parse(localStorage.getItem('myScent_collection') || '[]'); }
+  catch { return []; }
+}
+function saveCollection(col) {
+  localStorage.setItem('myScent_collection', JSON.stringify(col));
+}
+
+function calcExpiry(purchaseDate) {
+  const d = new Date(purchaseDate);
+  d.setFullYear(d.getFullYear() + 3);
+  return d.toISOString().slice(0,10);
+}
+
+function getExpiryStatus(expiryDate) {
+  const now = new Date();
+  const exp = new Date(expiryDate);
+  const diff = (exp - now) / (1000*60*60*24);
+  if (diff < 0) return { label: "使用期限切れ", warn: true };
+  if (diff < 90) return { label: `残り${Math.ceil(diff)}日`, warn: true };
+  if (diff < 365) return { label: `残り約${Math.ceil(diff/30)}ヶ月`, warn: false };
+  return { label: `${expiryDate}まで`, warn: false };
+}
+
+function showCollection() {
+  document.getElementById('hero').classList.add('hidden');
+  document.getElementById('diagnosis').classList.add('hidden');
+  document.getElementById('resultArea').classList.add('hidden');
+  const page = document.getElementById('collectionPage');
+  page.classList.remove('hidden');
+  renderCollection();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+let showAddForm = false;
+
+function renderCollection() {
+  const col = getCollection();
+  const page = document.getElementById('collectionPage');
+
+  let html = `<div class="result-page">
+    <div class="result-header">
+      <h2>My Collection</h2>
+      <p>あなたの香水コレクション</p>
+    </div>
+
+    <div class="result-section">
+      <div class="section-label">Collection</div>
+      <div class="section-title">所有している香水 (${col.length})</div>`;
+
+  if (col.length === 0) {
+    html += `<div class="col-empty">まだ香水が登録されていません</div>`;
+  } else {
+    col.sort((a,b) => new Date(b.purchaseDate) - new Date(a.purchaseDate));
+    col.forEach((item, i) => {
+      const expStatus = getExpiryStatus(item.expiryDate);
+      html += `<div class="col-item">
+        <div class="col-item-info">
+          <div class="col-item-brand">${item.brand}</div>
+          <div class="col-item-name">${item.name}</div>
+          <div class="col-item-dates">
+            <span>購入日: ${item.purchaseDate}</span>
+            <span class="${expStatus.warn ? 'col-item-expiry-warn' : ''}">使用期限: ${expStatus.label}</span>
+          </div>
+          ${item.note ? `<div style="font-size:12px;color:var(--text-dim);margin-top:4px;font-weight:300">${item.note}</div>` : ''}
+        </div>
+        <button class="col-delete" onclick="deleteItem(${i})">削除</button>
+      </div>`;
+    });
+  }
+
+  html += `<button class="col-toggle" onclick="toggleAddForm()">${showAddForm ? '閉じる' : '+ 香水を追加'}</button>`;
+
+  if (showAddForm) {
+    const today = new Date().toISOString().slice(0,10);
+    html += `<div class="col-form">
+      <label>ブランド名</label>
+      <input type="text" id="colBrand" placeholder="例: Jo Malone London">
+      <label>香水名</label>
+      <input type="text" id="colName" placeholder="例: English Pear & Freesia">
+      <div class="col-form-row">
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <label>購入日</label>
+          <input type="date" id="colDate" value="${today}">
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <label>使用期限</label>
+          <input type="date" id="colExpiry" value="${calcExpiry(today)}">
+        </div>
+      </div>
+      <label>メモ (任意)</label>
+      <input type="text" id="colNote" placeholder="例: 30ml, 秋冬用">
+      <button class="col-add-btn" onclick="addItem()">追加する</button>
+      <div style="font-size:11px;color:var(--text-dim);font-weight:300">
+        ※ 一般的な香水の使用期限は開封後約3年です。未開封の場合はさらに長持ちします。
+      </div>
+    </div>`;
+  }
+
+  html += `</div>
+    <button class="restart-btn" onclick="restart()">TOP</button>
+  </div>`;
+
+  page.innerHTML = html;
+}
+
+function toggleAddForm() {
+  showAddForm = !showAddForm;
+  renderCollection();
+}
+
+function addItem() {
+  const brand = document.getElementById('colBrand').value.trim();
+  const name = document.getElementById('colName').value.trim();
+  const date = document.getElementById('colDate').value;
+  const expiry = document.getElementById('colExpiry').value;
+  const note = document.getElementById('colNote').value.trim();
+
+  if (!brand || !name || !date) return;
+
+  const col = getCollection();
+  col.push({
+    brand,
+    name,
+    purchaseDate: date,
+    expiryDate: expiry || calcExpiry(date),
+    note,
+    addedAt: new Date().toISOString()
+  });
+  saveCollection(col);
+  showAddForm = false;
+  renderCollection();
+}
+
+function deleteItem(index) {
+  const col = getCollection();
+  col.splice(index, 1);
+  saveCollection(col);
+  renderCollection();
 }
 </script>
 </body>
